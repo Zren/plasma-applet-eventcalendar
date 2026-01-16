@@ -7,6 +7,10 @@
 		<entry name="debugging" type="bool">
 			<default>false</default>
 		</entry>
+		<entry name="debugLogCommand" type="string">
+			<label>Custom command to fetch debug logs</label>
+			<default>journalctl -b0 _COMM=plasmashell --no-pager</default>
+		</entry>
 		<entry name="pin" type="Bool">
 			<label>Whether the popup should remain open when another window is activated</label>
 			<default>false</default>
@@ -315,6 +319,10 @@
 		<entry name="eventReminderNotificationEnabled" type="bool">
 			<default>true</default>
 		</entry>
+		<entry name="eventReminderNotificationPersistent" type="bool">
+			<label>Whether the event reminder notification stays until dismissed</label>
+			<default>false</default>
+		</entry>
 		<entry name="eventReminderSfxEnabled" type="bool">
 			<default>false</default>
 		</entry>
@@ -327,11 +335,19 @@
 		<entry name="eventStartingNotificationEnabled" type="bool">
 			<default>true</default>
 		</entry>
+		<entry name="eventStartingNotificationPersistent" type="bool">
+			<label>Whether the event starting notification stays until dismissed</label>
+			<default>false</default>
+		</entry>
 		<entry name="eventStartingSfxEnabled" type="bool">
 			<default>true</default>
 		</entry>
 		<entry name="eventStartingSfxPath" type="string">
 			<default>/usr/share/sounds/Oxygen-Im-Nudge.ogg</default>
+		</entry>
+		<entry name="notificationHistory" type="string">
+			<label>JSON cache of recently shown notifications to avoid duplicates (auto-managed)</label>
+			<default>{}</default>
 		</entry>
 		<entry name="enabledCalendarPlugins" type="StringList">
 			<!-- Filenames stored in: -->

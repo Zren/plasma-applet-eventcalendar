@@ -24,8 +24,11 @@ QtObject {
 		}
 		if (args.sound) {
 			cmd.push('--sound', args.sound)
-			if (args.loop) {
+			if (args.loop && args.loop > 1) {
 				cmd.push('--loop', args.loop)
+				if (args.loopDelay) {
+					cmd.push('--loop-delay', args.loopDelay)
+				}
 			}
 		}
 		if (typeof args.expireTimeout !== 'undefined') {
@@ -37,14 +40,23 @@ QtObject {
 				cmd.push('--action', action)
 			}
 		}
+		// Non-blocking mode - show notification and exit without waiting for user interaction
+		if (args.noWait) {
+			cmd.push('--no-wait')
+		}
+		// Urgency level (low, normal, critical)
+		if (args.urgency) {
+			cmd.push('--urgency', args.urgency)
+		}
 		cmd.push('--metadata', '' + Date.now())
 		var sanitizedSummary = executable.sanitizeString(args.summary)
 		var sanitizedBody = executable.sanitizeString(args.body)
 		cmd.push(sanitizedSummary)
 		cmd.push(sanitizedBody)
 		executable.exec(cmd, function(cmd, exitCode, exitStatus, stdout, stderr) {
-			var actionId = stdout.replace('\n', ' ').trim()
 			if (typeof callback === 'function') {
+				// Parse action ID from output (remove notification ID prefix if present)
+				var actionId = stdout.replace(/^id:\d+\n?/, '').replace('\n', ' ').trim()
 				callback(actionId)
 			}
 		})
