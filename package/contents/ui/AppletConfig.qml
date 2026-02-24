@@ -1,6 +1,5 @@
-import QtQuick 2.0
-import org.kde.plasma.core 2.0 as PlasmaCore
-
+import QtQuick
+import org.kde.kirigami as Kirigami
 import "lib"
 import "lib/ColorUtil.js" as ColorUtil
 
@@ -10,8 +9,8 @@ QtObject {
 	property bool showIconOutline: plasmoid.configuration.showOutlines
 
 	property color alternateBackgroundColor: {
-		var textColor = PlasmaCore.ColorScope.textColor
-		var bgColor = theme.buttonBackgroundColor
+		var textColor = Kirigami.Theme.textColor
+		var bgColor = Kirigami.Theme.buttonBackgroundColor
 		if (ColorUtil.hasEnoughContrast(textColor, bgColor)) {
 			return bgColor
 		} else {
@@ -20,42 +19,42 @@ QtObject {
 		}
 	}
 
-	property color meteogramTextColorDefault: theme.textColor
-	property color meteogramScaleColorDefault: ColorUtil.lerp(theme.backgroundColor, theme.textColor, 0.9)
+	property color meteogramTextColorDefault: Kirigami.Theme.textColor
+	property color meteogramScaleColorDefault: ColorUtil.lerp(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.9)
 	property color meteogramPrecipitationRawColorDefault: "#acd"
 	property color meteogramPositiveTempColorDefault: "#900"
 	property color meteogramNegativeTempColorDefault: "#369"
-	property color meteogramIconColorDefault: theme.textColor
+	property color meteogramIconColorDefault: Kirigami.Theme.textColor
 
 	property color meteogramTextColor: plasmoid.configuration.meteogramTextColor || meteogramTextColorDefault
 	property color meteogramScaleColor: plasmoid.configuration.meteogramGridColor || meteogramScaleColorDefault
 	property color meteogramPrecipitationRawColor: plasmoid.configuration.meteogramRainColor || meteogramPrecipitationRawColorDefault
 	property color meteogramPrecipitationColor: ColorUtil.setAlpha(meteogramPrecipitationRawColor, 0.6)
 	property color meteogramPrecipitationTextColor: Qt.tint(meteogramTextColor, ColorUtil.setAlpha(meteogramPrecipitationRawColor, 0.3))
-	property color meteogramPrecipitationTextOutlineColor: showIconOutline ? theme.backgroundColor : "transparent"
+	property color meteogramPrecipitationTextOutlineColor: showIconOutline ? Kirigami.Theme.backgroundColor : "transparent"
 	property color meteogramPositiveTempColor: plasmoid.configuration.meteogramPositiveTempColor || meteogramPositiveTempColorDefault
 	property color meteogramNegativeTempColor: plasmoid.configuration.meteogramNegativeTempColor || meteogramNegativeTempColorDefault
 	property color meteogramIconColor: plasmoid.configuration.meteogramIconColor || meteogramIconColorDefault
 
 	property color agendaHoverBackground: alternateBackgroundColor
-	property color agendaInProgressColorDefault: theme.highlightColor
+	property color agendaInProgressColorDefault: Kirigami.Theme.highlightColor
 	property color agendaInProgressColor: plasmoid.configuration.agendaInProgressColor || agendaInProgressColorDefault
 
-	property int agendaColumnSpacing: 10 * units.devicePixelRatio
-	property int agendaDaySpacing: plasmoid.configuration.agendaDaySpacing * units.devicePixelRatio
-	property int agendaEventSpacing: plasmoid.configuration.agendaEventSpacing * units.devicePixelRatio
-	property int agendaWeatherColumnWidth: 60 * units.devicePixelRatio
-	property int agendaWeatherIconSize: plasmoid.configuration.agendaWeatherIconHeight * units.devicePixelRatio
-	property int agendaDateColumnWidth: 50 * units.devicePixelRatio + agendaColumnSpacing * 2
-	property int eventIndicatorWidth: 2 * units.devicePixelRatio
+	property int agendaColumnSpacing: 10 * Screen.devicePixelRatio
+	property int agendaDaySpacing: plasmoid.configuration.agendaDaySpacing * Screen.devicePixelRatio
+	property int agendaEventSpacing: plasmoid.configuration.agendaEventSpacing * Screen.devicePixelRatio
+	property int agendaWeatherColumnWidth: 60 * Screen.devicePixelRatio
+	property int agendaWeatherIconSize: plasmoid.configuration.agendaWeatherIconHeight * Screen.devicePixelRatio
+	property int agendaDateColumnWidth: 50 * Screen.devicePixelRatio + agendaColumnSpacing * 2
+	property int eventIndicatorWidth: 2 * Screen.devicePixelRatio
 
-	property int agendaFontSize: plasmoid.configuration.agendaFontSize === 0 ? theme.defaultFont.pixelSize : plasmoid.configuration.agendaFontSize * units.devicePixelRatio
+	property int agendaFontSize: plasmoid.configuration.agendaFontSize === 0 ? Kirigami.Theme.defaultFont.pixelSize : plasmoid.configuration.agendaFontSize * Screen.devicePixelRatio
 
-	property int timerClockFontHeight: 40 * units.devicePixelRatio
-	property int timerButtonWidth: 48 * units.devicePixelRatio
+	property int timerClockFontHeight: 40 * Screen.devicePixelRatio
+	property int timerButtonWidth: 48 * Screen.devicePixelRatio
 
-	property int meteogramIconSize: 24 * units.devicePixelRatio
-	property int meteogramColumnWidth: 32 * units.devicePixelRatio // weatherIconSize = 32px (height = 24px but most icons are landscape)
+	property int meteogramIconSize: 24 * Screen.devicePixelRatio
+	property int meteogramColumnWidth: 32 * Screen.devicePixelRatio // weatherIconSize = 32px (height = 24px but most icons are landscape)
 
 	property QtObject icalCalendarList: Base64Json {
 		configKey: 'icalCalendarList'
@@ -65,7 +64,7 @@ QtObject {
 		configKey: 'icalCalendarList'
 	}
 
-	readonly property string clockFontFamily: plasmoid.configuration.clockFontFamily || theme.defaultFont.family
+	readonly property string clockFontFamily: plasmoid.configuration.clockFontFamily || Kirigami.Theme.defaultFont.family
 
 	readonly property int lineWeight1: plasmoid.configuration.clockLineBold1 ? Font.Bold : Font.Normal
 	readonly property int lineWeight2: plasmoid.configuration.clockLineBold2 ? Font.Bold : Font.Normal

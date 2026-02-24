@@ -1,13 +1,10 @@
-import QtQuick 2.0
-import QtQuick.Controls 1.1
-import QtQuick.Controls.Styles 1.1
-import QtQuick.Controls 2.0 as QQC2
-import QtQuick.Layouts 1.1
-import org.kde.kirigami 2.0 as Kirigami
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 
 import ".."
 import "../lib"
-import "../lib/Requests.js" as Requests
 
 ConfigPage {
 	id: page
@@ -114,76 +111,30 @@ ConfigPage {
 		visible: !googleLoginManager.isLoggedIn
 		Label {
 			Layout.fillWidth: true
-			text: i18n("To sync with Google Calendar")
+			text: i18n("To sync with Google Calendar, click the button below to login.")
 			color: readableNegativeTextColor
 			wrapMode: Text.Wrap
-		}
-		LinkText {
-			Layout.fillWidth: true
-			text: i18n("Visit <a href=\"%1\">%2</a> (opens in your web browser). After you login and give permission to access your calendar, it will give you a code to paste below.", googleLoginManager.authorizationCodeUrl, 'https://accounts.google.com/...')
-			color: readableNegativeTextColor
-			wrapMode: Text.Wrap
-
-			// Tooltip
-			// QQC2.ToolTip.visible: !!hoveredLink
-			// QQC2.ToolTip.text: googleLoginManager.authorizationCodeUrl
-
-			// ContextMenu
-			MouseArea {
-				anchors.fill: parent
-				acceptedButtons: Qt.RightButton
-				onClicked: {
-					if (mouse.button === Qt.RightButton) {
-						contextMenu.popup()
-					}
-				}
-				onPressAndHold: {
-					if (mouse.source === Qt.MouseEventNotSynthesized) {
-						contextMenu.popup()
-					}
-				}
-
-				QQC2.Menu {
-					id: contextMenu
-					QQC2.MenuItem {
-						text: i18n("Copy Link")
-						onTriggered: clipboardHelper.copyText(googleLoginManager.authorizationCodeUrl)
-					}
-				}
-
-				TextEdit {
-					id: clipboardHelper
-					visible: false
-					function copyText(text) {
-						clipboardHelper.text = text
-						clipboardHelper.selectAll()
-						clipboardHelper.copy()
-					}
-				}
-			}
 		}
 		RowLayout {
-			TextField {
-				id: authorizationCodeInput
-				Layout.fillWidth: true
-
-				placeholderText: i18n("Enter code here (Eg: %1)", '1/2B3C4defghijklmnopqrst-uvwxyz123456789ab-cdeFGHIJKlmnio')
-				text: ""
-			}
 			Button {
-				text: i18n("Submit")
-				onClicked: {
-					if (authorizationCodeInput.text) {
-						googleLoginManager.fetchAccessToken({
-							authorizationCode: authorizationCodeInput.text,
-						})
-					} else {
-						messageWidget.err(i18n("Invalid Google Authorization Code"))
-					}
-				}
+				text: i18n("Login to Google Calendar")
+				icon.name: "network-connect"
+				enabled: !googleLoginManager.isLoggingIn
+				onClicked: googleLoginManager.fetchAccessToken()
+			}
+			BusyIndicator {
+				visible: googleLoginManager.isLoggingIn
+				running: visible
+				implicitWidth: Kirigami.Units.iconSizes.medium
+				implicitHeight: Kirigami.Units.iconSizes.medium
 			}
 		}
-		
+		Label {
+			Layout.fillWidth: true
+			visible: googleLoginManager.isLoggingIn
+			text: i18n("Waiting for authentication... Complete login in your browser.")
+			wrapMode: Text.Wrap
+		}
 	}
 
 	RowLayout {
@@ -195,7 +146,7 @@ ConfigPage {
 		}
 
 		Button {
-			iconName: "view-refresh"
+			icon.name: "view-refresh"
 			text: i18n("Refresh")
 			onClicked: googleLoginManager.updateCalendarList()
 		}
@@ -227,32 +178,27 @@ ConfigPage {
 
 			Repeater {
 				model: calendarsModel
-				delegate: CheckBox {
-					text: model.name
-					checked: model.show
-					style: CheckBoxStyle {
-						label: RowLayout {
-							Rectangle {
-								Layout.fillHeight: true
-								Layout.preferredWidth: height
-								color: model.backgroundColor
-							}
-							Label {
-								id: labelText
-								text: control.text
-							}
-							LockIcon {
-								Layout.fillHeight: true
-								Layout.preferredWidth: height
-								visible: model.isReadOnly
-							}
+				delegate: RowLayout {
+					width: parent ? parent.width : implicitWidth
+					CheckBox {
+						checked: model.show
+						onClicked: {
+							calendarsModel.setProperty(index, 'show', checked)
+							calendarsModel.calendarsShownChanged()
 						}
-						
 					}
-
-					onClicked: {
-						calendarsModel.setProperty(index, 'show', checked)
-						calendarsModel.calendarsShownChanged()
+					Rectangle {
+						implicitHeight: Kirigami.Units.gridUnit
+						implicitWidth: height
+						color: model.backgroundColor
+					}
+					Label {
+						text: model.name
+					}
+					LockIcon {
+						implicitHeight: Kirigami.Units.gridUnit
+						implicitWidth: height
+						visible: model.isReadOnly
 					}
 				}
 			}
@@ -267,7 +213,7 @@ ConfigPage {
 			text: i18n("Tasks")
 
 			Image {
-				source: plasmoid.file("", "icons/google_tasks_96px.png")
+				source: Qt.resolvedUrl("../icons/google_tasks_96px.png")
 				smooth: true
 				anchors.leftMargin: parent.contentWidth + Kirigami.Units.smallSpacing
 				anchors.left: parent.left
@@ -278,7 +224,7 @@ ConfigPage {
 		}
 
 		Button {
-			iconName: "view-refresh"
+			icon.name: "view-refresh"
 			text: i18n("Refresh")
 			onClicked: googleLoginManager.updateTasklistList()
 		}
@@ -310,32 +256,27 @@ ConfigPage {
 
 			Repeater {
 				model: tasklistsModel
-				delegate: CheckBox {
-					text: model.name
-					checked: model.show
-					style: CheckBoxStyle {
-						label: RowLayout {
-							Rectangle {
-								Layout.fillHeight: true
-								Layout.preferredWidth: height
-								color: model.backgroundColor
-							}
-							Label {
-								id: labelText
-								text: control.text
-							}
-							LockIcon {
-								Layout.fillHeight: true
-								Layout.preferredWidth: height
-								visible: model.isReadOnly
-							}
+				delegate: RowLayout {
+					width: parent ? parent.width : implicitWidth
+					CheckBox {
+						checked: model.show
+						onClicked: {
+							tasklistsModel.setProperty(index, 'show', checked)
+							tasklistsModel.tasklistsShownChanged()
 						}
-						
 					}
-
-					onClicked: {
-						tasklistsModel.setProperty(index, 'show', checked)
-						tasklistsModel.tasklistsShownChanged()
+					Rectangle {
+						implicitHeight: Kirigami.Units.gridUnit
+						implicitWidth: height
+						color: model.backgroundColor
+					}
+					Label {
+						text: model.name
+					}
+					LockIcon {
+						implicitHeight: Kirigami.Units.gridUnit
+						implicitWidth: height
+						visible: model.isReadOnly
 					}
 				}
 			}

@@ -1,8 +1,8 @@
-import QtQuick 2.0
-import QtQuick.Controls 1.1
-import QtQuick.Layouts 1.1
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.components 3.0 as PlasmaComponents3
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PlasmaComponents3
 
 import "LocaleFuncs.js" as LocaleFuncs
 import "Shared.js" as Shared
@@ -23,8 +23,8 @@ LinkRect {
 	}
 	Connections {
 		target: timeModel
-		onLoaded: agendaTaskItem.checkIfIsOverdue()
-		onMinuteChanged: agendaTaskItem.checkIfIsOverdue()
+		function onLoaded() { agendaTaskItem.checkIfIsOverdue() }
+		function onMinuteChanged() { agendaTaskItem.checkIfIsOverdue() }
 	}
 	Component.onCompleted: {
 		agendaTaskItem.checkIfIsOverdue()
@@ -56,7 +56,7 @@ LinkRect {
 		id: contents
 		anchors.left: parent.left
 		anchors.right: parent.right
-		spacing: 4 * units.devicePixelRatio
+		spacing: 4 * Screen.devicePixelRatio
 
 		PlasmaComponents3.CheckBox {
 			id: taskCheckBox
@@ -82,7 +82,7 @@ LinkRect {
 			PlasmaComponents3.Label {
 				id: taskTitle
 				text: model.title
-				color: PlasmaCore.ColorScope.textColor
+				color: Kirigami.Theme.textColor
 				font.pointSize: -1
 				font.pixelSize: appletConfig.agendaFontSize
 				visible: !editTaskForm.visible
@@ -98,9 +98,9 @@ LinkRect {
 				id: taskDue
 				readonly property bool showProperty: !!model.due
 				visible: showProperty && !editTaskForm.visible
-				spacing: units.smallSpacing
+				spacing: Kirigami.Units.smallSpacing
 
-				PlasmaCore.IconItem {
+				Kirigami.Icon {
 					source: "view-task"
 					Layout.preferredHeight: taskDueLabel.implicitHeight
 					Layout.preferredWidth: taskDueLabel.implicitHeight
@@ -108,7 +108,7 @@ LinkRect {
 				PlasmaComponents3.Label {
 					id: taskDueLabel
 					text: eventTimestamp
-					color: taskIsOverdue ? isOverdueColor : PlasmaCore.ColorScope.textColor
+					color: taskIsOverdue ? isOverdueColor : Kirigami.Theme.textColor
 					opacity: taskIsOverdue ? 1 : 0.75
 					font.pointSize: -1
 					font.pixelSize: appletConfig.agendaFontSize
@@ -119,7 +119,7 @@ LinkRect {
 			Item {
 				id: taskNoteSpacing
 				visible: taskNotes.visible
-				implicitHeight: 4 * units.devicePixelRatio
+				implicitHeight: 4 * Screen.devicePixelRatio
 			}
 
 			PlasmaComponents3.Label {
@@ -127,14 +127,14 @@ LinkRect {
 				readonly property bool showProperty: plasmoid.configuration.agendaShowEventDescription && text
 				visible: showProperty && !editTaskForm.visible
 				text: Shared.renderText(model.notes)
-				color: PlasmaCore.ColorScope.textColor
+				color: Kirigami.Theme.textColor
 				opacity: 0.75
 				font.pointSize: -1
 				font.pixelSize: appletConfig.agendaFontSize
 				Layout.fillWidth: true
 				wrapMode: Text.Wrap // See warning at taskTitle.wrapMode
 
-				linkColor: PlasmaCore.ColorScope.highlightColor
+				linkColor: Kirigami.Theme.highlightColor
 				onLinkActivated: Qt.openUrlExternally(link)
 				MouseArea {
 					anchors.fill: parent
@@ -146,7 +146,7 @@ LinkRect {
 			Item {
 				id: taskEditorSpacing
 				visible: editTaskForm.visible
-				implicitHeight: 4 * units.devicePixelRatio
+				implicitHeight: 4 * Screen.devicePixelRatio
 			}
 
 			EditTaskForm {

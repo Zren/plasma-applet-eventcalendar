@@ -18,31 +18,35 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import QtQuick 2.2
-import QtQuick.Layouts 1.1
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.components 3.0 as PlasmaComponents3
+import QtQuick
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.components as PlasmaComponents3
 
 Item {
 	id: clock
 
-	property int horizontalFixedLineWidth: 300 * units.devicePixelRatio
-	property int verticalFixedLineHeight: 24 * units.devicePixelRatio
+	property int horizontalFixedLineWidth: 300 * Screen.devicePixelRatio
+	property int verticalFixedLineHeight: 24 * Screen.devicePixelRatio
 
 	property int targetHeight: verticalFixedLineHeight
+
+	// Cap auto font size like the Plasma 6 digital clock does
+	property int maxAutoFontHeight: 3 * Kirigami.Theme.defaultFont.pixelSize
 
 	property int horizontalHeight: {
 		if (useFixedHeight) {
 			return fixedHeight
 		} else {
 			if (showLine2) {
-				// DigitalClock default
-				var timeHeight = clock.height * 0.56
+				// DigitalClock default, capped by theme font size
+				var timeHeight = Math.min(clock.height * 0.56, maxAutoFontHeight)
 				var dateHeight = timeHeight * 0.8
 				return timeHeight + dateHeight
 			} else {
-				// DigitalClock default
-				var timeHeight = clock.height * 0.71
+				// DigitalClock default, capped by theme font size
+				var timeHeight = Math.min(clock.height * 0.71, maxAutoFontHeight)
 				return timeHeight
 			}
 		}
@@ -161,6 +165,8 @@ Item {
 			PropertyChanges { target: clock
 				targetHeight: clock.horizontalHeight
 				width: clock.fixedWidth
+				Layout.fillHeight: true
+				Layout.fillWidth: false
 				Layout.minimumWidth: clock.fixedWidth
 				Layout.preferredWidth: clock.fixedWidth
 			}

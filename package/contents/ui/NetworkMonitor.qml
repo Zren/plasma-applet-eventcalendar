@@ -1,5 +1,5 @@
-import QtQuick 2.0
-// import org.kde.plasma.networkmanagement 0.2 as PlasmaNM
+import QtQuick
+// import org.kde.plasma.networkmanagement as PlasmaNM
 
 QtObject {
 	id: networkMonitor
@@ -72,8 +72,8 @@ QtObject {
 	// ]
 
 	readonly property string networkStatus: {
-		if (plasmaNMStatusLoader.status == Loader.Ready) {
-			return plasmaNMStatusLoader.item.networkStatus
+		if (plasmaNMStatusLoader.status == Loader.Ready && plasmaNMStatusLoader.item) {
+			return plasmaNMStatusLoader.item.networkStatus || ''
 		} else {
 			return ''
 		}

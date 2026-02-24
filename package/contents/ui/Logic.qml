@@ -1,10 +1,10 @@
-import QtQuick 2.0
-import org.kde.plasma.plasmoid 2.0 // root.Plasmoid.___
+import QtQuick
+import org.kde.plasma.plasmoid // root.Plasmoid.___
 import "./ErrorType.js" as ErrorType
 import "./weather/WeatherApi.js" as WeatherApi
 
 Item {
-	readonly property Item popup: root.Plasmoid.fullRepresentationItem
+	property Item popup: root.popupItem
 
 	//--- Weather
 	property var dailyWeatherData: { "list": [] }
@@ -93,7 +93,7 @@ Item {
 	function deferredUpdateWeather() {
 		logic.updateDailyWeather()
 
-		if (popup.showMeteogram) {
+		if (popup && popup.showMeteogram) {
 			logic.updateHourlyWeather()
 		}
 	}
@@ -160,33 +160,33 @@ Item {
 		target: plasmoid.configuration
 
 		//--- Events
-		onAccessTokenChanged: logic.updateEvents()
-		onCalendarIdListChanged: logic.updateEvents()
-		onEnabledCalendarPluginsChanged: logic.updateEvents()
-		onTasklistIdListChanged: logic.updateEvents()
-		onGoogleEventClickActionChanged: logic.updateEvents()
+		function onAccessTokenChanged() { logic.updateEvents() }
+		function onCalendarIdListChanged() { logic.updateEvents() }
+		function onEnabledCalendarPluginsChanged() { logic.updateEvents() }
+		function onTasklistIdListChanged() { logic.updateEvents() }
+		function onGoogleEventClickActionChanged() { logic.updateEvents() }
 
 		//--- Weather
-		onWeatherServiceChanged: logic.resetWeatherAndUpdate()
-		onOpenWeatherMapAppIdChanged: logic.resetWeatherAndUpdate()
-		onOpenWeatherMapCityIdChanged: logic.resetWeatherAndUpdate()
-		onWeatherCanadaCityIdChanged: logic.resetWeatherAndUpdate()
-		onWeatherUnitsChanged: logic.updateWeather(true)
-		onWidgetShowMeteogramChanged: {
+		function onWeatherServiceChanged() { logic.resetWeatherAndUpdate() }
+		function onOpenWeatherMapAppIdChanged() { logic.resetWeatherAndUpdate() }
+		function onOpenWeatherMapCityIdChanged() { logic.resetWeatherAndUpdate() }
+		function onWeatherCanadaCityIdChanged() { logic.resetWeatherAndUpdate() }
+		function onWeatherUnitsChanged() { logic.updateWeather(true) }
+		function onWidgetShowMeteogramChanged() {
 			if (plasmoid.configuration.widgetShowMeteogram) {
 				logic.updateHourlyWeather()
 			}
 		}
 
 		//--- UI
-		onAgendaBreakupMultiDayEventsChanged: popup.updateUI()
-		onMeteogramHoursChanged: popup.updateMeteogram()
+		function onAgendaBreakupMultiDayEventsChanged() { popup.updateUI() }
+		function onMeteogramHoursChanged() { popup.updateMeteogram() }
 	}
 
 	//---
 	Connections {
 		target: appletConfig
-		onClock24hChanged: popup.updateUI()
+		function onClock24hChanged() { popup.updateUI() }
 	}
 
 	//---
@@ -206,7 +206,7 @@ Item {
 	}
 	Connections {
 		target: eventModel
-		onError: {
+		function onError(msg, errorType) {
 			logic.currentErrorMessage = msg
 			logic.currentErrorType = errorType
 			if (popup) popup.showError(logic.currentErrorMessage)
@@ -216,24 +216,24 @@ Item {
 	//---
 	Connections {
 		target: eventModel
-		onCalendarFetched: {
+		function onCalendarFetched(calendarId) {
 			logger.debug('onCalendarFetched', calendarId)
 			// logger.debug('onCalendarFetched', calendarId, JSON.stringify(data, null, '\t'))
 			if (popup) popup.deferredUpdateUI()
 		}
-		onAllDataFetched: {
+		function onAllDataFetched() {
 			logger.debug('onAllDataFetched')
 			if (popup) popup.deferredUpdateUI()
 		}
-		onEventCreated: {
+		function onEventCreated(calendarId, data) {
 			logger.logJSON('onEventCreated', calendarId, data)
 			if (popup) popup.deferredUpdateUI()
 		}
-		onEventUpdated: {
+		function onEventUpdated(calendarId, eventId, data) {
 			logger.logJSON('onEventUpdated', calendarId, eventId, data)
 			if (popup) popup.deferredUpdateUI()
 		}
-		onEventDeleted: {
+		function onEventDeleted(calendarId, eventId, data) {
 			logger.logJSON('onEventDeleted', calendarId, eventId, data)
 			if (popup) popup.deferredUpdateUI()
 		}
@@ -242,7 +242,7 @@ Item {
 	//---
 	Connections {
 		target: networkMonitor
-		onIsConnectedChanged: {
+		function onIsConnectedChanged() {
 			if (networkMonitor.isConnected) {
 				if (logic.currentErrorType == ErrorType.NetworkError) {
 					logic.clearError()

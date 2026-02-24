@@ -1,9 +1,8 @@
-import QtQuick 2.0
-import QtQuick.Controls 1.1
-import QtQuick.Controls 2.0 as QQC2
-import QtQuick.Layouts 1.1
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.components 3.0 as PlasmaComponents3
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PlasmaComponents3
 
 import "LocaleFuncs.js" as LocaleFuncs
 import "Shared.js" as Shared
@@ -25,8 +24,8 @@ LinkRect {
 	}
 	Connections {
 		target: timeModel
-		onLoaded: agendaEventItem.checkIfInProgress()
-		onMinuteChanged: agendaEventItem.checkIfInProgress()
+		function onLoaded() { agendaEventItem.checkIfInProgress() }
+		function onMinuteChanged() { agendaEventItem.checkIfInProgress() }
 	}
 	Component.onCompleted: {
 		agendaEventItem.checkIfInProgress()
@@ -52,7 +51,7 @@ LinkRect {
 	QQC2.ToolTip {
 		id: eventToolTip
 		x: 0
-		y: agendaEventItem.height + PlasmaCore.Units.smallSpacing
+		y: agendaEventItem.height + Kirigami.Units.smallSpacing
 		width: agendaEventItem.width
 		delay: 1000
 
@@ -102,12 +101,12 @@ LinkRect {
 		id: contents
 		anchors.left: parent.left
 		anchors.right: parent.right
-		spacing: 4 * units.devicePixelRatio
+		spacing: 4 * Screen.devicePixelRatio
 
 		Rectangle {
 			implicitWidth: appletConfig.eventIndicatorWidth
 			Layout.fillHeight: true
-			color: model.backgroundColor || theme.textColor
+			color: model.backgroundColor || Kirigami.Theme.textColor
 		}
 
 		ColumnLayout {
@@ -124,7 +123,7 @@ LinkRect {
 						return model.summary
 					}
 				}
-				color: eventItemInProgress ? inProgressColor : PlasmaCore.ColorScope.textColor
+				color: eventItemInProgress ? inProgressColor : Kirigami.Theme.textColor
 				font.pointSize: -1
 				font.pixelSize: appletConfig.agendaFontSize
 				font.weight: eventItemInProgress ? inProgressFontWeight : Font.Normal
@@ -146,7 +145,7 @@ LinkRect {
 						return eventTimestamp
 					}
 				}
-				color: eventItemInProgress ? inProgressColor : PlasmaCore.ColorScope.textColor
+				color: eventItemInProgress ? inProgressColor : Kirigami.Theme.textColor
 				opacity: eventItemInProgress ? 1 : 0.75
 				font.pointSize: -1
 				font.pixelSize: appletConfig.agendaFontSize
@@ -157,7 +156,7 @@ LinkRect {
 			Item {
 				id: eventDescriptionSpacing
 				visible: eventDescription.visible
-				implicitHeight: 4 * units.devicePixelRatio
+				implicitHeight: 4 * Screen.devicePixelRatio
 			}
 
 			PlasmaComponents3.Label {
@@ -165,7 +164,7 @@ LinkRect {
 				readonly property bool showProperty: plasmoid.configuration.agendaShowEventDescription && text
 				visible: showProperty && !editEventForm.visible
 				text: Shared.renderText(model.description)
-				color: PlasmaCore.ColorScope.textColor
+				color: Kirigami.Theme.textColor
 				opacity: 0.75
 				font.pointSize: -1
 				font.pixelSize: appletConfig.agendaFontSize
@@ -176,7 +175,7 @@ LinkRect {
 				maximumLineCount: plasmoid.configuration.agendaMaxDescriptionLines
 				elide: Text.ElideRight
 
-				linkColor: PlasmaCore.ColorScope.highlightColor
+				linkColor: Kirigami.Theme.highlightColor
 				onLinkActivated: Qt.openUrlExternally(link)
 				MouseArea {
 					anchors.fill: parent
@@ -188,7 +187,7 @@ LinkRect {
 			Item {
 				id: eventEditorSpacing
 				visible: editEventForm.visible
-				implicitHeight: 4 * units.devicePixelRatio
+				implicitHeight: 4 * Screen.devicePixelRatio
 			}
 
 			EditEventForm {
@@ -199,7 +198,7 @@ LinkRect {
 			Item {
 				id: eventEditorSpacingBelow
 				visible: editEventForm.visible
-				implicitHeight: 4 * units.devicePixelRatio
+				implicitHeight: 4 * Screen.devicePixelRatio
 			}
 
 			Loader {
@@ -221,7 +220,7 @@ LinkRect {
 							return i18n("Hangout")
 						}
 					}
-					icon.source: plasmoid.file("", "icons/hangouts.svg")
+					icon.source: Qt.resolvedUrl("../icons/hangouts.svg")
 					onClicked: Qt.openUrlExternally(externalLink)
 				}
 			}

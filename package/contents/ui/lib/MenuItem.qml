@@ -1,6 +1,6 @@
-import QtQuick 2.0
-import org.kde.plasma.components 2.0 as PlasmaComponents
+import QtQuick
+import QtQuick.Controls as QQC2
 
-PlasmaComponents.MenuItem {
-	property var subMenu: undefined
+QQC2.MenuItem {
+	// QQC2.MenuItem already provides subMenu property
 }

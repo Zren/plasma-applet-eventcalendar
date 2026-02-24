@@ -1,6 +1,6 @@
-import QtQuick 2.1
-import org.kde.plasma.configuration 2.0
-import org.kde.plasma.calendar 2.0 as PlasmaCalendar
+import QtQuick
+import org.kde.plasma.configuration
+import org.kde.plasma.workspace.calendar as PlasmaCalendar
 
 import "../ui/calendars/PlasmaCalendarUtils.js" as PlasmaCalendarUtils
 
@@ -50,7 +50,7 @@ ConfigModel {
 	}
 	ConfigCategory {
 		name: i18n("Google Calendar")
-		icon: plasmoid.file("", "icons/google_calendar_96px.png")
+		icon: "internet-services"
 		source: "config/ConfigGoogleCalendar.qml"
 	}
 	ConfigCategory {

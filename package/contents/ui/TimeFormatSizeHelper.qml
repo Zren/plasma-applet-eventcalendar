@@ -1,5 +1,5 @@
-import QtQuick 2.4
-import org.kde.plasma.components 3.0 as PlasmaComponents3
+import QtQuick
+import org.kde.plasma.components as PlasmaComponents3
 
 Item {
 	id: timeFormatSizeHelper
@@ -73,16 +73,16 @@ Item {
 
 	Connections {
 		target: clock
-		onWidthChanged: timeFormatSizeHelper.updateMinWidth()
-		onHeightChanged: timeFormatSizeHelper.updateMinWidth()
+		function onWidthChanged() { timeFormatSizeHelper.updateMinWidth() }
+		function onHeightChanged() { timeFormatSizeHelper.updateMinWidth() }
 	}
 	Connections {
 		target: timeLabel
-		onHeightChanged: timeFormatSizeHelper.updateMinWidth()
-		onTimeFormatChanged: timeFormatSizeHelper.updateMinWidth()
+		function onHeightChanged() { timeFormatSizeHelper.updateMinWidth() }
+		function onTimeFormatChanged() { timeFormatSizeHelper.updateMinWidth() }
 	}
 	Connections {
 		target: timeModel
-		onDateChanged: timeFormatSizeHelper.updateMinWidth()
+		function onDateChanged() { timeFormatSizeHelper.updateMinWidth() }
 	}
 }
