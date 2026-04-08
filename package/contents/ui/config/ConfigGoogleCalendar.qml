@@ -114,13 +114,29 @@ ConfigPage {
 		visible: !googleLoginManager.isLoggedIn
 		Label {
 			Layout.fillWidth: true
-			text: i18n("To sync with Google Calendar")
+			text: i18n("To sync with Google Calendar, start Google login below.")
+			color: readableNegativeTextColor
+			wrapMode: Text.Wrap
+		}
+		Button {
+			text: i18n("Start Google Login")
+			onClicked: googleLoginManager.beginManualLogin()
+		}
+		Button {
+			text: i18n("Try Device Login")
+			onClicked: googleLoginManager.beginLogin()
+		}
+		Label {
+			Layout.fillWidth: true
+			visible: googleLoginManager.isDeviceAuthPending
+			text: i18n("Open the Google verification page and enter this code: %1", googleLoginManager.deviceUserCode)
 			color: readableNegativeTextColor
 			wrapMode: Text.Wrap
 		}
 		LinkText {
+			visible: googleLoginManager.isDeviceAuthPending
 			Layout.fillWidth: true
-			text: i18n("Visit <a href=\"%1\">%2</a> (opens in your web browser). After you login and give permission to access your calendar, it will give you a code to paste below.", googleLoginManager.authorizationCodeUrl, 'https://accounts.google.com/...')
+			text: i18n("Visit <a href=\"%1\">%2</a> (opens in your web browser). Keep this page open while authorization is in progress.", googleLoginManager.deviceVerificationUrl, googleLoginManager.deviceVerificationUrl)
 			color: readableNegativeTextColor
 			wrapMode: Text.Wrap
 
@@ -162,12 +178,26 @@ ConfigPage {
 				}
 			}
 		}
+		Label {
+			Layout.fillWidth: true
+			visible: googleLoginManager.isDeviceAuthPending
+			text: i18n("Waiting for Google authorization to complete...")
+			color: readableNegativeTextColor
+			wrapMode: Text.Wrap
+		}
+		LinkText {
+			visible: googleLoginManager.useManualCodeFlow
+			Layout.fillWidth: true
+			text: i18n("Open <a href=\"%1\">Google OAuth Login</a>, allow access, then copy the `code` value from the redirected URL and paste below.", googleLoginManager.manualAuthorizationUrl)
+			color: readableNegativeTextColor
+			wrapMode: Text.Wrap
+		}
 		RowLayout {
+			visible: googleLoginManager.useManualCodeFlow
 			TextField {
 				id: authorizationCodeInput
 				Layout.fillWidth: true
-
-				placeholderText: i18n("Enter code here (Eg: %1)", '1/2B3C4defghijklmnopqrst-uvwxyz123456789ab-cdeFGHIJKlmnio')
+				placeholderText: i18n("Paste full redirected URL or just the code")
 				text: ""
 			}
 			Button {
