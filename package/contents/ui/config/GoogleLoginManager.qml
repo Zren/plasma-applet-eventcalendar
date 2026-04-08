@@ -5,6 +5,24 @@ import "../lib/Requests.js" as Requests
 
 Item {
 	id: session
+	property string oauthScope: 'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks'
+	property string deviceVerificationUrl: ''
+	property string deviceUserCode: ''
+	property string deviceCode: ''
+	property int devicePollIntervalMs: 5000
+	property double deviceCodeExpiresAt: 0
+	property bool useManualCodeFlow: true
+	readonly property bool isDeviceAuthPending: !!deviceCode
+	readonly property string manualAuthorizationUrl: {
+		var url = 'https://accounts.google.com/o/oauth2/v2/auth'
+		url += '?client_id=' + encodeURIComponent(plasmoid.configuration.latestClientId)
+		url += '&redirect_uri=' + encodeURIComponent('http://localhost')
+		url += '&response_type=code'
+		url += '&scope=' + encodeURIComponent(session.oauthScope)
+		url += '&access_type=offline'
+		url += '&prompt=consent'
+		return url
+	}
 
 	Logger {
 		id: logger
@@ -74,48 +92,190 @@ Item {
 
 
 	//---
-	readonly property string authorizationCodeUrl: {
-		var url = 'https://accounts.google.com/o/oauth2/v2/auth'
-		url += '?scope=' + encodeURIComponent('https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks')
-		url += '&response_type=code'
-		url += '&redirect_uri=' + encodeURIComponent('urn:ietf:wg:oauth:2.0:oob')
-		url += '&client_id=' + encodeURIComponent(plasmoid.configuration.latestClientId)
-		return url
+	readonly property string authorizationCodeUrl: deviceVerificationUrl
+
+	Timer {
+		id: deviceAuthPollTimer
+		interval: session.devicePollIntervalMs
+		repeat: false
+		onTriggered: session.pollDeviceAccessToken()
+	}
+
+	function beginLogin() {
+		useManualCodeFlow = false
+		resetDeviceAuthState()
+		fetchDeviceCode()
+	}
+
+	function beginManualLogin() {
+		resetDeviceAuthState()
+		useManualCodeFlow = true
+	}
+
+	function fetchDeviceCode() {
+		var url = 'https://oauth2.googleapis.com/device/code'
+		var requestData = {
+			client_id: plasmoid.configuration.latestClientId,
+			scope: session.oauthScope,
+		}
+		if (plasmoid.configuration.latestClientSecret) {
+			requestData.client_secret = plasmoid.configuration.latestClientSecret
+		}
+		Requests.post({
+			url: url,
+			data: requestData,
+		}, function(err, data, xhr) {
+			logger.debug('/device/code Response', data)
+			var parsedData = null
+			try {
+				parsedData = data ? JSON.parse(data) : null
+			} catch (e) {
+				parsedData = null
+			}
+			// Check for errors (including HTTP 4xx with JSON body)
+			if (err) {
+				handleError(err, parsedData)
+				return
+			}
+			if (parsedData && parsedData.error) {
+				if (parsedData.error === 'invalid_client' && parsedData.error_description && parsedData.error_description.indexOf('invalid client type') >= 0) {
+					useManualCodeFlow = true
+					session.error(i18n("Google rejected device login for this client type. Use Browser Login fallback below."))
+					return
+				}
+				handleError(err, parsedData)
+				return
+			}
+
+			deviceVerificationUrl = parsedData.verification_url || parsedData.verification_uri || ''
+			deviceUserCode = parsedData.user_code || ''
+			deviceCode = parsedData.device_code || ''
+			devicePollIntervalMs = Math.max(5000, Number(parsedData.interval || 5) * 1000)
+			deviceCodeExpiresAt = Date.now() + Number(parsedData.expires_in || 0) * 1000
+			if (!deviceVerificationUrl || !deviceUserCode || !deviceCode) {
+				handleError('Invalid response from /device/code', parsedData)
+				resetDeviceAuthState()
+				return
+			}
+			deviceAuthPollTimer.restart()
+		})
 	}
 
 	function fetchAccessToken(args) {
-		var url = 'https://www.googleapis.com/oauth2/v4/token'
+		if (args && args.authorizationCode) {
+			fetchAccessTokenFromManualCode(args.authorizationCode)
+			return
+		}
+		beginLogin()
+	}
+
+	function fetchAccessTokenFromManualCode(codeOrUrl) {
+		var value = (codeOrUrl || '').trim()
+		if (!value) {
+			session.error(i18n("Invalid Google Authorization Code"))
+			return
+		}
+		var code = value
+		var codePrefix = 'code='
+		var codeIndex = value.indexOf(codePrefix)
+		if (codeIndex >= 0) {
+			var queryPart = value.substring(codeIndex + codePrefix.length)
+			var ampIndex = queryPart.indexOf('&')
+			if (ampIndex >= 0) {
+				queryPart = queryPart.substring(0, ampIndex)
+			}
+			code = decodeURIComponent(queryPart)
+		}
+		var requestData = {
+			client_id: plasmoid.configuration.latestClientId,
+			code: code,
+			grant_type: 'authorization_code',
+			redirect_uri: 'http://localhost',
+		}
+		if (plasmoid.configuration.latestClientSecret) {
+			requestData.client_secret = plasmoid.configuration.latestClientSecret
+		}
+		Requests.post({
+			url: 'https://oauth2.googleapis.com/token',
+			data: requestData,
+		}, function(err, data, xhr) {
+			var parsedData = null
+			try {
+				parsedData = data ? JSON.parse(data) : null
+			} catch (e) {
+				handleError('Error parsing /token data as JSON', null)
+				return
+			}
+			if (err || (parsedData && parsedData.error)) {
+				handleError(err, parsedData)
+				return
+			}
+			updateAccessToken(parsedData)
+		})
+	}
+
+	function pollDeviceAccessToken() {
+		if (!deviceCode || Date.now() >= deviceCodeExpiresAt) {
+			resetDeviceAuthState()
+			session.error(i18n("Google login code expired. Start login again."))
+			return
+		}
+		var url = 'https://oauth2.googleapis.com/token'
+		var requestData = {
+			client_id: plasmoid.configuration.latestClientId,
+			device_code: deviceCode,
+			grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+		}
+		if (plasmoid.configuration.latestClientSecret) {
+			requestData.client_secret = plasmoid.configuration.latestClientSecret
+		}
 		Requests.post({
 			url: url,
-			data: {
-				client_id: plasmoid.configuration.latestClientId,
-				client_secret: plasmoid.configuration.latestClientSecret,
-				code: args.authorizationCode,
-				grant_type: 'authorization_code',
-				redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
-			},
+			data: requestData,
 		}, function(err, data, xhr) {
-			logger.debug('/oauth2/v4/token Response', data)
-
-			// Check for errors
-			if (err) {
-				handleError(err, null)
-				return
-			}
+			logger.debug('/token device flow Response', data)
+			var parsedData = null
 			try {
-				data = JSON.parse(data)
+				parsedData = data ? JSON.parse(data) : null
 			} catch (e) {
-				handleError('Error parsing /oauth2/v4/token data as JSON', null)
+				handleError('Error parsing /token data as JSON', null)
+				resetDeviceAuthState()
 				return
 			}
-			if (data && data.error) {
-				handleError(err, data)
+			if (err && !parsedData) {
+				handleError(err, null)
+				resetDeviceAuthState()
+				return
+			}
+			if (parsedData && parsedData.error) {
+				if (parsedData.error === 'authorization_pending') {
+					deviceAuthPollTimer.restart()
+					return
+				}
+				if (parsedData.error === 'slow_down') {
+					devicePollIntervalMs += 5000
+					deviceAuthPollTimer.interval = devicePollIntervalMs
+					deviceAuthPollTimer.restart()
+					return
+				}
+				handleError(err, parsedData)
+				resetDeviceAuthState()
 				return
 			}
 
 			// Ready
-			updateAccessToken(data)
+			updateAccessToken(parsedData)
+			resetDeviceAuthState()
 		})
+	}
+
+	function resetDeviceAuthState() {
+		deviceAuthPollTimer.stop()
+		deviceVerificationUrl = ''
+		deviceUserCode = ''
+		deviceCode = ''
+		devicePollIntervalMs = 5000
+		deviceCodeExpiresAt = 0
 	}
 
 	function updateAccessToken(data) {
@@ -124,7 +284,9 @@ Item {
 		plasmoid.configuration.accessToken = data.access_token
 		plasmoid.configuration.accessTokenType = data.token_type
 		plasmoid.configuration.accessTokenExpiresAt = Date.now() + data.expires_in * 1000
-		plasmoid.configuration.refreshToken = data.refresh_token
+		if (data.refresh_token) {
+			plasmoid.configuration.refreshToken = data.refresh_token
+		}
 		newAccessToken()
 	}
 
